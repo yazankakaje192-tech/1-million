@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>من سيربح المليون بالرياضيات</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <style>
 :root{
@@ -195,7 +194,7 @@ h1 span{display:block;color:#fff;font-size:.72em;text-shadow:0 0 10px rgba(120,1
 
 <div class="modal" id="confirmModal">
   <div class="box">
-    <h3>هل هذا جوابك النهائي؟</h3>
+    <h3 id="confirmTitle">هل هذا جوابك النهائي؟</h3>
     <div class="row">
       <button class="btn" id="yesBtn">نعم</button>
       <button class="btn sec" id="noBtn">لا</button>
@@ -288,7 +287,7 @@ const sfx={
 /* ================== الرياضيات ================== */
 function tex(el, src, display){
   if(window.katex){
-    try{ katex.render(src, el, {displayMode:!!display, throwOnError:false}); return; }catch(e){}
+    try{ katex.render(src, el, {displayMode:!!display, throwOnError:false, output:"mathml"}); return; }catch(e){}
   }
   el.textContent = src;   // احتياط في حال تعذّر تحميل KaTeX
 }
@@ -404,17 +403,18 @@ function timeUp(){
 function pick(k){
   if(S.locked || S.removed.includes(k)) return;
   sfx.click();
-  S.selected=k;
+  S.selected=k; S.walking=false; $("confirmTitle").textContent="هل هذا جوابك النهائي؟";
   document.querySelectorAll(".ans").forEach(b=>b.classList.toggle("selected", +b.dataset.k===k));
   $("confirmModal").classList.add("show");
 }
 $("noBtn").onclick=()=>{
-  $("confirmModal").classList.remove("show");
+  $("confirmModal").classList.remove("show"); S.walking=false;
   document.querySelectorAll(".ans").forEach(b=>b.classList.remove("selected"));
   S.selected=null;
 };
 $("yesBtn").onclick=()=>{
   $("confirmModal").classList.remove("show");
+  if(S.walking){ S.walking=false; endGame("walk"); return; }
   if(S.selected===null || S.locked) return;
   S.locked=true; lockAnswers();
   const q=QUESTIONS[S.i], ok=S.selected===q.ans;
@@ -494,7 +494,8 @@ $("pollClose").onclick=()=>$("pollModal").classList.remove("show");
 /* ---- الانسحاب / النهاية ---- */
 function walkAway(){
   if(S.locked) return;
-  if(confirm("هل تريد الانسحاب وأخذ المبلغ الحالي؟")) endGame("walk");
+  S.walking=true; $("confirmTitle").textContent="هل تريد الانسحاب وأخذ المبلغ الحالي؟";
+  $("confirmModal").classList.add("show");
 }
 function safeAmount(){
   let a=0; SAFE.forEach(k=>{ if(S.i>k) a=PRIZES[k]; }); return a;
