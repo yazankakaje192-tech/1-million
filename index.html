@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>من سيربح المليون بالرياضيات</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{
+  --gold:#f5c542; --gold2:#b8860b; --blue1:#0a1a6b; --blue2:#02052b; --blue3:#1b34c8;
+  --orange:#f7931e; --green:#1fa34a; --red:#d32f2f; --text:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 50% 35%, #2a3fd6 0%, #0b1580 35%, #030733 75%, #01021a 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+/* spotlights */
+body::before,body::after{
+  content:"";position:fixed;top:-20%;width:40vw;height:140%;pointer-events:none;opacity:.18;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),transparent 70%);
+  filter:blur(30px);z-index:0}
+body::before{left:8%;transform:rotate(18deg)}
+body::after{right:8%;transform:rotate(-18deg)}
+
+header{position:relative;z-index:2;text-align:center;padding:14px 12px 6px}
+h1{
+  font-size:clamp(20px,3.6vw,38px);line-height:1.35;color:var(--gold);
+  text-shadow:0 0 12px rgba(245,197,66,.6),0 3px 0 #5b4300;
+}
+h1 span{display:block;color:#fff;font-size:.72em;text-shadow:0 0 10px rgba(120,160,255,.8)}
+
+#logo{
+  position:fixed;left:12px;bottom:10px;z-index:20;direction:ltr;
+  font-weight:800;font-size:clamp(14px,2vw,20px);letter-spacing:.5px;
+  padding:6px 16px;border-radius:30px;color:#111;
+  background:linear-gradient(180deg,#ffe58a,var(--gold) 50%,var(--gold2));
+  border:2px solid #fff6;box-shadow:0 0 16px rgba(245,197,66,.7);
+}
+
+#app{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:6px 14px 60px;
+  display:grid;grid-template-columns:1fr 230px;gap:18px}
+#stage{min-width:0}
+
+/* start / end screens */
+.screen{
+  max-width:640px;margin:30px auto;text-align:center;padding:32px 22px;border-radius:24px;
+  background:rgba(2,8,70,.75);border:3px solid var(--gold);box-shadow:0 0 30px rgba(245,197,66,.4)
+}
+.screen h2{color:var(--gold);font-size:30px;margin-bottom:14px}
+.screen p{font-size:19px;line-height:1.9;margin-bottom:10px}
+.screen ul{list-style:none;text-align:right;margin:12px auto 20px;max-width:430px;font-size:17px;line-height:2}
+.screen li::before{content:"◆ ";color:var(--gold)}
+.big{font-size:44px;color:var(--gold);font-weight:800;margin:8px 0 18px}
+.btn{
+  font:inherit;font-weight:800;font-size:20px;cursor:pointer;color:#111;border:0;
+  padding:12px 40px;border-radius:40px;
+  background:linear-gradient(180deg,#ffe58a,var(--gold) 50%,var(--gold2));
+  box-shadow:0 4px 0 #6e5200,0 0 18px rgba(245,197,66,.6);transition:transform .1s
+}
+.btn:hover{transform:translateY(-2px)}
+.btn.sec{background:linear-gradient(180deg,#9fb4ff,#4a63e0 60%,#2338a8);color:#fff;box-shadow:0 4px 0 #101e6b}
+
+/* top bar */
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px;flex-wrap:wrap}
+.lifelines{display:flex;gap:12px}
+.life{
+  width:84px;height:54px;border-radius:50%/50%;cursor:pointer;
+  font:inherit;font-weight:800;font-size:14px;color:#fff;
+  background:radial-gradient(circle at 50% 30%,#3e58ff,#0a1a8f 70%);
+  border:3px solid var(--gold);box-shadow:0 0 12px rgba(120,160,255,.7);line-height:1.1;padding:2px
+}
+.life small{display:block;font-size:11px;font-weight:600;color:#cfe}
+.life:disabled{cursor:not-allowed;filter:grayscale(1) brightness(.5);position:relative}
+.life.used::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:44px;color:var(--red);text-shadow:0 0 6px #000}
+.life{position:relative}
+.prizechip{
+  background:rgba(0,0,40,.7);border:2px solid var(--gold);border-radius:30px;padding:6px 18px;
+  font-weight:700;font-size:16px;color:var(--gold)
+}
+#timer{
+  width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:800;border:4px solid var(--gold);
+  background:radial-gradient(circle,#10209a,#030733);box-shadow:0 0 16px rgba(245,197,66,.6);direction:ltr
+}
+#timer.low{border-color:var(--red);color:#ff8a80;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.1);box-shadow:0 0 24px var(--red)}}
+
+/* question */
+.lozenge{
+  --c:18px;
+  padding:3px;background:linear-gradient(180deg,#fff2b0,var(--gold) 45%,var(--gold2));
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%)
+}
+.lozenge>.in{
+  --c:18px;padding:18px 40px;text-align:center;
+  background:linear-gradient(180deg,#1a2fc0,#050c63 55%,#02052b);
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%)
+}
+#qbox{margin:6px 0 14px}
+#qbox .in{min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#qlevel{color:var(--gold);font-size:15px;font-weight:700}
+#qtext{font-size:clamp(18px,2.4vw,26px);line-height:1.7;font-weight:700}
+#qmath{
+  direction:ltr;text-align:center;font-size:clamp(24px,3.6vw,40px);padding:8px 4px;
+  background:rgba(255,255,255,.07);border-radius:12px;overflow-x:auto;overflow-y:hidden
+}
+#qmath .katex-display{margin:.2em 0}
+
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.ans{
+  --c:16px;border:0;cursor:pointer;font:inherit;color:#fff;padding:3px;
+  background:linear-gradient(180deg,#fff2b0,var(--gold) 45%,var(--gold2));
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%);
+  transition:transform .12s,filter .12s
+}
+.ans:hover:not(:disabled){transform:scale(1.02);filter:brightness(1.15)}
+.ans .in{
+  --c:16px;display:flex;align-items:center;gap:14px;padding:12px 30px;min-height:64px;direction:ltr;
+  background:linear-gradient(180deg,#1a2fc0,#050c63 55%,#02052b);
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%)
+}
+.ans .lt{color:var(--orange);font-weight:800;font-size:22px}
+.ans .tx{font-size:clamp(20px,2.6vw,28px);flex:1;text-align:left}
+.ans.selected .in{background:linear-gradient(180deg,#ffb74d,var(--orange) 50%,#c25e00);color:#111}
+.ans.selected .lt{color:#111}
+.ans.correct .in{background:linear-gradient(180deg,#4cd37b,var(--green) 50%,#0b5a25);color:#fff}
+.ans.correct .lt{color:#fff}
+.ans.correct{animation:blink .5s 4 alternate}
+.ans.wrong .in{background:linear-gradient(180deg,#ff7b7b,var(--red) 50%,#7a0c0c)}
+.ans.wrong .lt{color:#fff}
+.ans.removed{visibility:hidden}
+.ans:disabled{cursor:default}
+@keyframes blink{to{filter:brightness(1.7)}}
+
+/* ladder */
+#ladder{
+  list-style:none;align-self:start;position:sticky;top:10px;
+  background:rgba(2,6,60,.78);border:3px solid var(--gold);border-radius:16px;padding:8px 6px;
+  box-shadow:0 0 18px rgba(245,197,66,.35)
+}
+#ladder li{display:flex;justify-content:space-between;padding:3px 12px;font-weight:700;font-size:15px;border-radius:8px;direction:ltr;color:#ffb74d}
+#ladder li.safe{color:#fff}
+#ladder li.passed{opacity:.45}
+#ladder li.current{background:linear-gradient(90deg,var(--orange),#ffb74d);color:#111}
+#ladder li span:first-child{opacity:.8}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,20,.78);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.box{
+  width:min(480px,100%);background:linear-gradient(180deg,#14229e,#030733);border:3px solid var(--gold);
+  border-radius:20px;padding:22px;text-align:center;box-shadow:0 0 30px rgba(245,197,66,.5)
+}
+.box h3{color:var(--gold);font-size:22px;margin-bottom:14px}
+.box .row{display:flex;gap:14px;justify-content:center;margin-top:14px}
+.bars{display:flex;justify-content:space-around;align-items:flex-end;height:210px;direction:ltr;gap:10px;margin-top:6px;padding-top:6px}
+.bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar{width:100%;max-width:62px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#ffb74d,var(--orange));height:0;transition:height 1s ease}
+.bar.hide{background:#445;}
+.bpct{font-weight:800;margin-bottom:4px;font-size:18px}
+.blet{font-weight:800;color:var(--gold);margin-top:6px;font-size:20px}
+
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  #ladder{display:none}
+  .prizechip.mobile{display:block}
+}
+@media (min-width:901px){.prizechip.mobile{display:none}}
+@media (max-width:620px){
+  #answers{grid-template-columns:1fr}
+  .lozenge>.in{padding:14px 26px}
+  .life{width:72px;height:50px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>من سيربح المليون بالرياضيات<span>مع الأستاذ محمد برنجكجي</span></h1>
+</header>
+<div id="logo">Eng . Mohamed</div>
+
+<div id="app">
+  <main id="stage"></main>
+  <ol id="ladder" reversed></ol>
+</div>
+
+<div class="modal" id="confirmModal">
+  <div class="box">
+    <h3>هل هذا جوابك النهائي؟</h3>
+    <div class="row">
+      <button class="btn" id="yesBtn">نعم</button>
+      <button class="btn sec" id="noBtn">لا</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pollModal">
+  <div class="box">
+    <h3>نتيجة تصويت الجمهور</h3>
+    <div class="bars" id="bars"></div>
+    <div class="row"><button class="btn" id="pollClose">متابعة</button></div>
+  </div>
+</div>
+
+<script>
+/* ================== الأسئلة ==================
+   text : نص السؤال       math : العملية في سطر مستقل تنتهي بـ =
+   opts : الخيارات (LaTeX)  ans : رقم الإجابة الصحيحة (0-3)  time : الزمن بالثواني */
+const QUESTIONS = [
+  /* ---------- 5 أسئلة سهلة (60 ثانية) ---------- */
+  {lvl:"سهل", time:60, text:"احسب ناتج العملية التالية:", math:"\\sqrt{49}+\\sqrt{25}=",
+   opts:["10","12","14","24"], ans:1},
+  {lvl:"سهل", time:60, text:"احسب ناتج العملية التالية (انتبه لأولوية العمليات):", math:"3+4\\times 2=",
+   opts:["14","9","11","10"], ans:2},
+  {lvl:"سهل", time:60, text:"احسب ناتج جمع الكسرين التاليين:", math:"\\frac{1}{2}+\\frac{1}{4}=",
+   opts:["\\frac{2}{6}","\\frac{2}{4}","\\frac{1}{8}","\\frac{3}{4}"], ans:3},
+  {lvl:"سهل", time:60, text:"احسب ناتج العملية التالية:", math:"\\sqrt{81}-\\sqrt{36}=",
+   opts:["3","45","5","15"], ans:0},
+  {lvl:"سهل", time:60, text:"احسب ناتج العملية التالية (انتبه لأولوية العمليات):", math:"20-12\\div 4=",
+   opts:["2","8","15","17"], ans:3},
+
+  /* ---------- 5 أسئلة متوسطة (60 ثانية) ---------- */
+  {lvl:"متوسط", time:60, text:"احسب ناتج ضرب الكسرين التاليين:", math:"\\frac{2}{3}\\times\\frac{9}{4}=",
+   opts:["\\frac{11}{7}","\\frac{3}{2}","\\frac{2}{3}","\\frac{6}{7}"], ans:1},
+  {lvl:"متوسط", time:60, text:"اكتب الجذر التالي بأبسط صورة:", math:"\\sqrt{50}=",
+   opts:["25\\sqrt{2}","10\\sqrt{5}","5\\sqrt{2}","2\\sqrt{5}"], ans:2},
+  {lvl:"متوسط", time:60, text:"احسب ناتج العملية التالية (انتبه لأولوية العمليات):", math:"2+3\\times(8-5)^2\\div 9=",
+   opts:["7","5","3","29"], ans:1},
+  {lvl:"متوسط", time:60, text:"احسب ناتج قسمة الكسرين التاليين:", math:"\\frac{3}{4}\\div\\frac{9}{8}=",
+   opts:["\\frac{27}{32}","\\frac{3}{2}","\\frac{1}{2}","\\frac{2}{3}"], ans:3},
+  {lvl:"متوسط", time:60, text:"احسب ناتج ضرب الجذرين التاليين:", math:"\\sqrt{12}\\times\\sqrt{3}=",
+   opts:["6","9","3\\sqrt{2}","2\\sqrt{3}"], ans:0},
+
+  /* ---------- 3 أسئلة صعبة (120 ثانية) ---------- */
+  {lvl:"صعب", time:120, text:"احسب ناتج العملية التالية (انتبه لأولوية العمليات بين الجمع والضرب):",
+   math:"\\frac{1}{2}+\\frac{2}{3}\\times\\frac{3}{4}=",
+   opts:["\\frac{7}{8}","\\frac{7}{6}","1","\\frac{5}{9}"], ans:2},
+  {lvl:"صعب", time:120, text:"بعد تبسيط كل جذر، احسب ناتج العملية التالية:",
+   math:"\\sqrt{18}+\\sqrt{50}-\\sqrt{8}=",
+   opts:["4\\sqrt{2}","8\\sqrt{2}","2\\sqrt{15}","6\\sqrt{2}"], ans:3},
+  {lvl:"صعب", time:120, text:"احسب ناتج العملية التالية (انتبه للأسس والأقواس وأولوية العمليات):",
+   math:"(-2)^3+3\\times(4-6)^2-10\\div 2=",
+   opts:["1","-1","-9","3"], ans:1},
+
+  /* ---------- سؤالان في غاية الصعوبة (180 ثانية) ---------- */
+  {lvl:"في غاية الصعوبة", time:180,
+   text:"فكّر جيداً: بعد إنطاق مقام كل كسر، أوجد قيمة المجموع التالي:",
+   math:"\\frac{1}{\\sqrt{2}+1}+\\frac{1}{\\sqrt{3}+\\sqrt{2}}+\\frac{1}{2+\\sqrt{3}}=",
+   opts:["2","1","\\sqrt{3}-1","3"], ans:1},
+  {lvl:"في غاية الصعوبة", time:180,
+   text:"السؤال الأخير للمليون! علماً أن (2+√3)² = 7+4√3، أوجد قيمة:",
+   math:"\\sqrt{7+4\\sqrt{3}}-\\sqrt{7-4\\sqrt{3}}=",
+   opts:["2\\sqrt{3}","4","4\\sqrt{3}","2"], ans:0}
+];
+
+const PRIZES = [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+const SAFE = [4,9];                       // المستويات الآمنة (السؤال 5 و 10)
+const fmt = n => n.toLocaleString("en-US") + " ل.س";
+const L = ["A","B","C","D"];
+
+/* ================== الصوت ================== */
+let actx;
+function tone(f,d=.15,type="sine",when=0,vol=.15){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+when;
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+const sfx={
+  click:()=>tone(520,.08,"square"),
+  right:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",i*.12)),
+  wrong:()=>{tone(160,.5,"sawtooth");tone(110,.6,"sawtooth",.15)},
+  tick:()=>tone(900,.04,"square",0,.05),
+  win:()=>[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.3,"triangle",i*.15))
+};
+
+/* ================== الرياضيات ================== */
+function tex(el, src, display){
+  if(window.katex){
+    try{ katex.render(src, el, {displayMode:!!display, throwOnError:false}); return; }catch(e){}
+  }
+  el.textContent = src;   // احتياط في حال تعذّر تحميل KaTeX
+}
+
+/* ================== حالة اللعبة ================== */
+let S;
+const $ = id => document.getElementById(id);
+const stage = $("stage");
+
+function newState(){
+  return {i:0, locked:false, selected:null, removed:[], used:{fifty:false, poll:false}, timer:null, left:0};
+}
+
+function showStart(){
+  clearInterval(S && S.timer);
+  stage.innerHTML = `
+    <div class="screen">
+      <h2>أهلاً بك في اللعبة!</h2>
+      <p>مادة الرياضيات – الصف التاسع (الجذور • الكسور • أولوية العمليات)</p>
+      <ul>
+        <li>15 سؤالاً تصاعدية الصعوبة</li>
+        <li>وسيلتا مساعدة: حذف إجابتين + سؤال الجمهور</li>
+        <li>مستويان آمنان عند السؤال 5 والسؤال 10</li>
+        <li>لكل سؤال وقت محدد، وإذا انتهى الوقت تخسر</li>
+      </ul>
+      <div class="big">1,000,000 ل.س</div>
+      <button class="btn" id="startBtn">ابدأ اللعب</button>
+    </div>`;
+  $("startBtn").onclick = () => { actx && actx.resume && actx.resume(); S = newState(); renderLadder(); loadQuestion(); };
+  S = newState(); renderLadder();
+}
+
+function renderLadder(){
+  const ul = $("ladder"); ul.innerHTML = "";
+  for(let k=PRIZES.length-1;k>=0;k--){
+    const li=document.createElement("li");
+    li.innerHTML = `<span>${k+1}</span><span>${PRIZES[k].toLocaleString("en-US")}</span>`;
+    if(SAFE.includes(k)) li.classList.add("safe");
+    if(k===S.i && !S.over) li.classList.add("current");
+    else if(k<S.i) li.classList.add("passed");
+    ul.appendChild(li);
+  }
+}
+
+function loadQuestion(){
+  const q = QUESTIONS[S.i];
+  S.locked=false; S.selected=null; S.removed=[]; S.left=q.time;
+  renderLadder();
+  stage.innerHTML = `
+    <div id="topbar">
+      <div class="lifelines">
+        <button class="life" id="fiftyBtn" title="حذف إجابتين">50:50<small>حذف إجابتين</small></button>
+        <button class="life" id="pollBtn" title="سؤال الجمهور">👥<small>سؤال الجمهور</small></button>
+      </div>
+      <div class="prizechip mobile">السؤال ${S.i+1} / 15 – ${fmt(PRIZES[S.i])}</div>
+      <div id="timer">0:00</div>
+    </div>
+    <div id="qbox" class="lozenge"><div class="in">
+      <div id="qlevel"></div>
+      <div id="qtext"></div>
+      <div id="qmath"></div>
+    </div></div>
+    <div id="answers"></div>
+    <div style="text-align:center;margin-top:18px"><button class="btn sec" id="walkBtn" style="font-size:16px;padding:8px 26px">انسحاب وأخذ ${S.i?fmt(PRIZES[S.i-1]):"0 ل.س"}</button></div>`;
+  $("qlevel").textContent = `السؤال ${S.i+1} من 15  •  ${q.lvl}  •  ${fmt(PRIZES[S.i])}`;
+  $("qtext").textContent = q.text;
+  tex($("qmath"), q.math, true);
+  const box=$("answers");
+  q.opts.forEach((o,k)=>{
+    const b=document.createElement("button");
+    b.className="ans"; b.dataset.k=k;
+    b.innerHTML=`<div class="in"><span class="lt">${L[k]}:</span><span class="tx"></span></div>`;
+    tex(b.querySelector(".tx"), o, false);
+    b.onclick=()=>pick(k);
+    box.appendChild(b);
+  });
+  $("fiftyBtn").onclick=useFifty; $("pollBtn").onclick=usePoll; $("walkBtn").onclick=walkAway;
+  syncLifelines();
+  startTimer();
+}
+
+function syncLifelines(){
+  [["fiftyBtn","fifty"],["pollBtn","poll"]].forEach(([id,key])=>{
+    const b=$(id); if(!b) return;
+    b.disabled=S.used[key]; b.classList.toggle("used",S.used[key]);
+  });
+}
+
+/* ---- المؤقت ---- */
+function startTimer(){
+  clearInterval(S.timer); drawTimer();
+  S.timer=setInterval(()=>{
+    if(S.locked) return;
+    S.left--; drawTimer();
+    if(S.left<=10 && S.left>0) sfx.tick();
+    if(S.left<=0){ clearInterval(S.timer); timeUp(); }
+  },1000);
+}
+function drawTimer(){
+  const t=$("timer"); if(!t) return;
+  const m=Math.floor(S.left/60), s=S.left%60;
+  t.textContent=`${m}:${String(s).padStart(2,"0")}`;
+  t.classList.toggle("low", S.left<=10);
+}
+function timeUp(){
+  S.locked=true;
+  lockAnswers();
+  revealCorrect();
+  setTimeout(()=>endGame("time"),2200);
+}
+
+/* ---- اختيار الإجابة ---- */
+function pick(k){
+  if(S.locked || S.removed.includes(k)) return;
+  sfx.click();
+  S.selected=k;
+  document.querySelectorAll(".ans").forEach(b=>b.classList.toggle("selected", +b.dataset.k===k));
+  $("confirmModal").classList.add("show");
+}
+$("noBtn").onclick=()=>{
+  $("confirmModal").classList.remove("show");
+  document.querySelectorAll(".ans").forEach(b=>b.classList.remove("selected"));
+  S.selected=null;
+};
+$("yesBtn").onclick=()=>{
+  $("confirmModal").classList.remove("show");
+  if(S.selected===null || S.locked) return;
+  S.locked=true; lockAnswers();
+  const q=QUESTIONS[S.i], ok=S.selected===q.ans;
+  setTimeout(()=>{
+    clearInterval(S.timer);
+    revealCorrect();
+    if(!ok){
+      document.querySelector(`.ans[data-k="${S.selected}"]`).classList.replace("selected","wrong");
+      sfx.wrong();
+      setTimeout(()=>endGame("wrong"),2600);
+    }else{
+      sfx.right();
+      setTimeout(()=>{
+        if(S.i===QUESTIONS.length-1) endGame("win");
+        else { S.i++; loadQuestion(); }
+      },2400);
+    }
+  },1800);
+};
+function lockAnswers(){ document.querySelectorAll(".ans").forEach(b=>b.disabled=true);
+  ["fiftyBtn","pollBtn","walkBtn"].forEach(id=>{const e=$(id); if(e) e.disabled=true;}); }
+function revealCorrect(){
+  const b=document.querySelector(`.ans[data-k="${QUESTIONS[S.i].ans}"]`);
+  b.classList.remove("selected"); b.classList.add("correct");
+}
+
+/* ---- وسائل المساعدة ---- */
+function useFifty(){
+  if(S.used.fifty||S.locked) return;
+  S.used.fifty=true; sfx.click();
+  const q=QUESTIONS[S.i];
+  const wrong=[0,1,2,3].filter(k=>k!==q.ans).sort(()=>Math.random()-.5).slice(0,2);
+  S.removed.push(...wrong);
+  wrong.forEach(k=>document.querySelector(`.ans[data-k="${k}"]`).classList.add("removed"));
+  syncLifelines();
+}
+
+function pollData(){
+  const q=QUESTIONS[S.i], hard=S.i>=12;              // آخر ثلاثة أسئلة (13،14،15)
+  const alive=[0,1,2,3].filter(k=>!S.removed.includes(k));
+  const wrong=alive.filter(k=>k!==q.ans);
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const res={0:0,1:0,2:0,3:0};
+  if(alive.length===2){                               // بعد حذف إجابتين
+    const c = hard ? r(51,55) : r(68,82);
+    res[q.ans]=c; res[wrong[0]]=100-c;
+  }else if(hard){                                     // نسب متقاربة جداً
+    const c=r(33,36), near=c-r(2,4);
+    const rest=100-c-near, a=Math.round(rest*.6);
+    const sh=wrong.sort(()=>Math.random()-.5);
+    res[q.ans]=c; res[sh[0]]=near; res[sh[1]]=a; res[sh[2]]=rest-a;
+  }else{                                              // الصحيحة الأعلى بوضوح
+    const c=r(52,70), rest=100-c;
+    const a=r(Math.round(rest*.4),Math.round(rest*.55));
+    const b=r(Math.round((rest-a)*.4),Math.round((rest-a)*.7));
+    const sh=wrong.sort(()=>Math.random()-.5);
+    res[q.ans]=c; res[sh[0]]=a; res[sh[1]]=b; res[sh[2]]=rest-a-b;
+  }
+  return res;
+}
+function usePoll(){
+  if(S.used.poll||S.locked) return;
+  S.used.poll=true; sfx.click(); syncLifelines();
+  const d=pollData(), bars=$("bars"); bars.innerHTML="";
+  [0,1,2,3].forEach(k=>{
+    const gone=S.removed.includes(k);
+    bars.insertAdjacentHTML("beforeend",
+      `<div class="bcol"><div class="bpct">${gone?"":d[k]+"%"}</div>
+       <div class="bar ${gone?"hide":""}" data-h="${gone?0:d[k]}"></div><div class="blet">${L[k]}</div></div>`);
+  });
+  $("pollModal").classList.add("show");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>
+    bars.querySelectorAll(".bar").forEach(b=>b.style.height=(b.dataset.h*1.9)+"px")));
+}
+$("pollClose").onclick=()=>$("pollModal").classList.remove("show");
+
+/* ---- الانسحاب / النهاية ---- */
+function walkAway(){
+  if(S.locked) return;
+  if(confirm("هل تريد الانسحاب وأخذ المبلغ الحالي؟")) endGame("walk");
+}
+function safeAmount(){
+  let a=0; SAFE.forEach(k=>{ if(S.i>k) a=PRIZES[k]; }); return a;
+}
+function endGame(why){
+  clearInterval(S.timer); S.over=true; renderLadder();
+  let title,msg,amount;
+  if(why==="win"){ title="🏆 مبروك! ربحت المليون! 🏆"; amount=PRIZES[14]; msg="أنت بطل الرياضيات بلا منازع!"; sfx.win(); }
+  else if(why==="walk"){ title="قرار حكيم!"; amount=S.i?PRIZES[S.i-1]:0; msg="انسحبت وأخذت مبلغك بأمان."; }
+  else if(why==="time"){ title="انتهى الوقت!"; amount=safeAmount(); msg="للأسف لم تجب في الوقت المحدد."; }
+  else { title="إجابة خاطئة!"; amount=safeAmount(); msg="الإجابة الصحيحة هي: "+L[QUESTIONS[S.i].ans]; }
+  stage.innerHTML=`
+    <div class="screen">
+      <h2>${title}</h2>
+      <p>${msg}</p>
+      <p>${why==="win"?"ربحت":"تخرج بمبلغ"}</p>
+      <div class="big">${fmt(amount)}</div>
+      <button class="btn" id="againBtn">العب من جديد</button>
+    </div>`;
+  $("againBtn").onclick=showStart;
+}
+
+document.addEventListener("DOMContentLoaded", showStart);
+</script>
+</body>
+</html>
