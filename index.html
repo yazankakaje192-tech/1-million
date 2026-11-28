@@ -192,16 +192,6 @@ h1 span{display:block;color:#fff;font-size:.72em;text-shadow:0 0 10px rgba(120,1
   <ol id="ladder" reversed></ol>
 </div>
 
-<div class="modal" id="confirmModal">
-  <div class="box">
-    <h3 id="confirmTitle">هل هذا جوابك النهائي؟</h3>
-    <div class="row">
-      <button class="btn" id="yesBtn">نعم</button>
-      <button class="btn sec" id="noBtn">لا</button>
-    </div>
-  </div>
-</div>
-
 <div class="modal" id="pollModal">
   <div class="box">
     <h3>نتيجة تصويت الجمهور</h3>
@@ -266,24 +256,6 @@ const SAFE = [4,9];                       // المستويات الآمنة (ا
 const fmt = n => n.toLocaleString("en-US") + " ل.س";
 const L = ["A","B","C","D"];
 
-/* ================== الصوت ================== */
-let actx;
-function tone(f,d=.15,type="sine",when=0,vol=.15){
-  try{
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+when;
-    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
-    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);
-  }catch(e){}
-}
-const sfx={
-  click:()=>tone(520,.08,"square"),
-  right:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",i*.12)),
-  wrong:()=>{tone(160,.5,"sawtooth");tone(110,.6,"sawtooth",.15)},
-  tick:()=>tone(900,.04,"square",0,.05),
-  win:()=>[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.3,"triangle",i*.15))
-};
-
 /* ================== الرياضيات ================== */
 function tex(el, src, display){
   if(window.katex){
@@ -316,7 +288,7 @@ function showStart(){
       <div class="big">1,000,000 ل.س</div>
       <button class="btn" id="startBtn">ابدأ اللعب</button>
     </div>`;
-  $("startBtn").onclick = () => { actx && actx.resume && actx.resume(); S = newState(); renderLadder(); loadQuestion(); };
+  $("startBtn").onclick = () => { S = newState(); renderLadder(); loadQuestion(); };
   S = newState(); renderLadder();
 }
 
@@ -350,8 +322,7 @@ function loadQuestion(){
       <div id="qtext"></div>
       <div id="qmath"></div>
     </div></div>
-    <div id="answers"></div>
-    <div style="text-align:center;margin-top:18px"><button class="btn sec" id="walkBtn" style="font-size:16px;padding:8px 26px">انسحاب وأخذ ${S.i?fmt(PRIZES[S.i-1]):"0 ل.س"}</button></div>`;
+    <div id="answers"></div>`;
   $("qlevel").textContent = `السؤال ${S.i+1} من 15  •  ${q.lvl}  •  ${fmt(PRIZES[S.i])}`;
   $("qtext").textContent = q.text;
   tex($("qmath"), q.math, true);
@@ -364,7 +335,7 @@ function loadQuestion(){
     b.onclick=()=>pick(k);
     box.appendChild(b);
   });
-  $("fiftyBtn").onclick=useFifty; $("pollBtn").onclick=usePoll; $("walkBtn").onclick=walkAway;
+  $("fiftyBtn").onclick=useFifty; $("pollBtn").onclick=usePoll;
   syncLifelines();
   startTimer();
 }
@@ -382,7 +353,6 @@ function startTimer(){
   S.timer=setInterval(()=>{
     if(S.locked) return;
     S.left--; drawTimer();
-    if(S.left<=10 && S.left>0) sfx.tick();
     if(S.left<=0){ clearInterval(S.timer); timeUp(); }
   },1000);
 }
@@ -402,40 +372,25 @@ function timeUp(){
 /* ---- اختيار الإجابة ---- */
 function pick(k){
   if(S.locked || S.removed.includes(k)) return;
-  sfx.click();
-  S.selected=k; S.walking=false; $("confirmTitle").textContent="هل هذا جوابك النهائي؟";
+  S.selected=k; S.locked=true; lockAnswers();
   document.querySelectorAll(".ans").forEach(b=>b.classList.toggle("selected", +b.dataset.k===k));
-  $("confirmModal").classList.add("show");
-}
-$("noBtn").onclick=()=>{
-  $("confirmModal").classList.remove("show"); S.walking=false;
-  document.querySelectorAll(".ans").forEach(b=>b.classList.remove("selected"));
-  S.selected=null;
-};
-$("yesBtn").onclick=()=>{
-  $("confirmModal").classList.remove("show");
-  if(S.walking){ S.walking=false; endGame("walk"); return; }
-  if(S.selected===null || S.locked) return;
-  S.locked=true; lockAnswers();
-  const q=QUESTIONS[S.i], ok=S.selected===q.ans;
+  const q=QUESTIONS[S.i], ok=k===q.ans;
   setTimeout(()=>{
     clearInterval(S.timer);
     revealCorrect();
     if(!ok){
-      document.querySelector(`.ans[data-k="${S.selected}"]`).classList.replace("selected","wrong");
-      sfx.wrong();
+      document.querySelector(`.ans[data-k="${k}"]`).classList.replace("selected","wrong");
       setTimeout(()=>endGame("wrong"),2600);
     }else{
-      sfx.right();
       setTimeout(()=>{
         if(S.i===QUESTIONS.length-1) endGame("win");
         else { S.i++; loadQuestion(); }
       },2400);
     }
   },1800);
-};
+}
 function lockAnswers(){ document.querySelectorAll(".ans").forEach(b=>b.disabled=true);
-  ["fiftyBtn","pollBtn","walkBtn"].forEach(id=>{const e=$(id); if(e) e.disabled=true;}); }
+  ["fiftyBtn","pollBtn"].forEach(id=>{const e=$(id); if(e) e.disabled=true;}); }
 function revealCorrect(){
   const b=document.querySelector(`.ans[data-k="${QUESTIONS[S.i].ans}"]`);
   b.classList.remove("selected"); b.classList.add("correct");
@@ -444,7 +399,7 @@ function revealCorrect(){
 /* ---- وسائل المساعدة ---- */
 function useFifty(){
   if(S.used.fifty||S.locked) return;
-  S.used.fifty=true; sfx.click();
+  S.used.fifty=true; 
   const q=QUESTIONS[S.i];
   const wrong=[0,1,2,3].filter(k=>k!==q.ans).sort(()=>Math.random()-.5).slice(0,2);
   S.removed.push(...wrong);
@@ -477,7 +432,7 @@ function pollData(){
 }
 function usePoll(){
   if(S.used.poll||S.locked) return;
-  S.used.poll=true; sfx.click(); syncLifelines();
+  S.used.poll=true;  syncLifelines();
   const d=pollData(), bars=$("bars"); bars.innerHTML="";
   [0,1,2,3].forEach(k=>{
     const gone=S.removed.includes(k);
@@ -491,20 +446,14 @@ function usePoll(){
 }
 $("pollClose").onclick=()=>$("pollModal").classList.remove("show");
 
-/* ---- الانسحاب / النهاية ---- */
-function walkAway(){
-  if(S.locked) return;
-  S.walking=true; $("confirmTitle").textContent="هل تريد الانسحاب وأخذ المبلغ الحالي؟";
-  $("confirmModal").classList.add("show");
-}
+/* ---- النهاية ---- */
 function safeAmount(){
   let a=0; SAFE.forEach(k=>{ if(S.i>k) a=PRIZES[k]; }); return a;
 }
 function endGame(why){
   clearInterval(S.timer); S.over=true; renderLadder();
   let title,msg,amount;
-  if(why==="win"){ title="🏆 مبروك! ربحت المليون! 🏆"; amount=PRIZES[14]; msg="أنت بطل الرياضيات بلا منازع!"; sfx.win(); }
-  else if(why==="walk"){ title="قرار حكيم!"; amount=S.i?PRIZES[S.i-1]:0; msg="انسحبت وأخذت مبلغك بأمان."; }
+  if(why==="win"){ title="🏆 مبروك! ربحت المليون! 🏆"; amount=PRIZES[14]; msg="أنت بطل الرياضيات بلا منازع!";  }
   else if(why==="time"){ title="انتهى الوقت!"; amount=safeAmount(); msg="للأسف لم تجب في الوقت المحدد."; }
   else { title="إجابة خاطئة!"; amount=safeAmount(); msg="الإجابة الصحيحة هي: "+L[QUESTIONS[S.i].ans]; }
   stage.innerHTML=`
